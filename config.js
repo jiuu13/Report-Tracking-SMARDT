@@ -3,5 +3,5 @@
 window.APP_CONFIG = {
   url: "https://lazjbuydqtckpotbjvpu.supabase.co",
   key: "sb_publishable_Kvr0ANaAkmxzcJhLjH40aw_vIgbpT0D",
-  signup: false   // keep false: add team members yourself in Supabase > Authentication > Users
+  signup: true   // keep false: add team members yourself in Supabase > Authentication > Users
 };
