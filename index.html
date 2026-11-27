@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="supabase-shim.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maintenance Log</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#18212c;--mut:#667385;--line:#e3e7ed;--acc:#1f4e8c;--accbg:#e8f0fb;--red:#b3261e;--redbg:#fde9e7;--amb:#8a5a00;--ambbg:#fff2cc;--grn:#1b7340;--grnbg:#e0f3e8;--blu:#1f5f99;--blubg:#e1edf9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--card:#171e28;--ink:#e8edf3;--mut:#93a0b1;--line:#263040;--acc:#7fb0f0;--accbg:#1c2b40;--red:#ff8c84;--redbg:#3a1e1e;--amb:#f0c065;--ambbg:#3a2f14;--grn:#6fd49a;--grnbg:#16301f;--blu:#86bdf2;--blubg:#182a3f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--card:#171e28;--ink:#e8edf3;--mut:#93a0b1;--line:#263040;--acc:#7fb0f0;--accbg:#1c2b40;--red:#ff8c84;--redbg:#3a1e1e;--amb:#f0c065;--ambbg:#3a2f14;--grn:#6fd49a;--grnbg:#16301f;--blu:#86bdf2;--blubg:#182a3f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}.sub{color:var(--mut);font-size:13px;margin-top:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}.btn.d{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em}.kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi.alert b{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input,.bar select{border:1px solid var(--line);background:var(--card);padding:8px 10px;border-radius:8px}
+.bar input{flex:1;min-width:180px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}tbody tr{cursor:pointer}tbody tr:hover{background:var(--accbg)}
+.mut{color:var(--mut);font-size:12px}.no{font-variant-numeric:tabular-nums;color:var(--mut)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.High,.Escalated{background:var(--redbg);color:var(--red)}.Medium,.Pending{background:var(--ambbg);color:var(--amb)}
+.Low,.Resolved{background:var(--grnbg);color:var(--grn)}.Monitoring{background:var(--blubg);color:var(--blu)}
+.thumb{width:44px;height:44px;border-radius:6px;object-fit:cover;border:1px solid var(--line)}
+.empty{padding:48px 20px;text-align:center;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0;width:min(720px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,15,22,.5)}
+.dh{padding:16px 22px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600}
+.db{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow-y:auto;max-height:68vh}
+.db .full{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.db input,.db select,.db textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
+textarea{min-height:68px;resize:vertical}
+.auto{background:var(--accbg);border-radius:8px;padding:8px 10px;font-size:13px;min-height:36px;color:var(--ink)}
+.df{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.df .sp{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;z-index:9}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:18px}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.ch h3{margin:0 0 10px;font-size:13px}
+.br{display:grid;grid-template-columns:120px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:5px 0}.br i{display:block;height:10px;border-radius:5px;background:var(--acc)}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br b{text-align:right}
+.warn{background:var(--ambbg);color:var(--amb);border-radius:8px;padding:8px 10px;font-size:13px}.sim{font-size:12px;color:var(--mut)}.sim div{border-left:3px solid var(--line);padding:2px 8px;margin:4px 0}.over{color:var(--red);font-weight:600}
+@media print{.bar,header>div:last-child{display:none}.card{overflow:visible}html,body{background:#fff}tbody tr{break-inside:avoid}}
+#rep{display:none}
+body.rp #rep{display:block;position:fixed;inset:0;overflow:auto;background:#fff;z-index:20;padding:16px}
+body.rp .wrap,body.rp #toast{display:none}
+#rep,#rep *{color:#111}#rep{font:12px/1.4 Arial,Helvetica,sans-serif}
+#rep .tb{display:flex;gap:8px;justify-content:flex-end;max-width:800px;margin:0 auto 12px}#rep .tb .btn{background:#fff;border:1px solid #777}
+#rep .pg{max-width:800px;margin:0 auto}
+#rep .rh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f4e8c;padding-bottom:8px;margin-bottom:12px}
+#rep h2{margin:2px 0 0;font-size:20px;letter-spacing:.02em}#rep .rc{font-weight:700;font-size:14px;color:#1f4e8c}
+#rep table{width:100%;min-width:0;border-collapse:collapse;margin-bottom:8px}
+#rep th,#rep td{border:1px solid #888;padding:5px 8px;text-align:left;vertical-align:top;font-size:12px;text-transform:none;letter-spacing:0;white-space:normal;background:#fff}
+#rep th{background:#eef2f7;width:16%}#rep .sg th{width:33%;text-align:center}#rep .sg .sig{height:70px;color:#777}
+#rep h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#1f4e8c}
+#rep .bx{border:1px solid #888;padding:8px;min-height:40px;white-space:pre-wrap}
+#rep .ph{display:flex;gap:12px}#rep .ph figure{flex:1;margin:0;text-align:center}#rep .ph img{max-width:100%;max-height:230px;object-fit:contain;border:1px solid #888}
+#rep .sg,#rep .ph{break-inside:avoid}#rep .rf{margin-top:14px;font-size:10px;color:#666;text-align:center}
+@media print{body.rp #rep{position:static;padding:0;overflow:visible}#rep .tb{display:none}@page{size:A4;margin:14mm}}
+@media(max-width:600px){.db{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap">
+<header><div><h1>Maintenance &amp; Troubleshooting Log</h1><div class="sub" id="sub">Faults, alarms, troubleshooting and preventive maintenance in one place.</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bSites">Sites &amp; equipment</button><button class="btn" id="bPrint">Print report</button><button class="btn" id="bExp" hidden>Export CSV</button><button class="btn p" id="bNew">+ New entry</button></div></header>
+<div class="kpis" id="kpis"></div><div class="charts" id="charts"></div>
+<div class="bar"><input id="q" placeholder="Search description, cause, action, equipment…"><select id="fs"></select><span id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="card"><table><thead><tr><th>#</th><th>Date &amp; time</th><th>Site / equipment</th><th>Type</th><th>Priority</th><th>Issue &amp; cause</th><th>Downtime</th><th>Owner / due</th><th>Status</th><th>Photos</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden></div></div>
+</div>
+
+<dialog id="dlg"><div class="dh" id="dt">New entry</div><div class="db">
+<div><label>Start (date &amp; time)</label><input type="datetime-local" id="f_dt"></div><div><label>End (blank if ongoing)</label><input type="datetime-local" id="f_end"></div>
+<div><label>Site</label><select id="f_site"></select></div>
+<div><label>Location (auto)</label><div class="auto" id="a_loc">–</div></div>
+<div><label>Site contact (auto)</label><div class="auto" id="a_con">–</div></div>
+<div><label>Equipment / system</label><input id="f_eq" list="eqs" autocomplete="off" placeholder="Pick or type"><datalist id="eqs"></datalist></div>
+<div><label>Event type</label><select id="f_type"></select></div>
+<div><label>Priority</label><select id="f_pri"></select></div>
+<div><label>Status</label><select id="f_st"></select></div><div><label>Failure category</label><select id="f_cat"></select></div><div><label>Assigned to</label><input id="f_own"></div><div><label>Follow-up due</label><input type="date" id="f_due"></div><div class="full warn" id="warn" hidden></div>
+<div class="full"><label>Description of issue / observation</label><textarea id="f_desc" placeholder="Alarm code, symptoms, operating conditions"></textarea></div>
+<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bMic" hidden>🎤 Dictate</button><button class="btn" id="bAI" hidden>✨ Suggest cause &amp; troubleshooting steps</button></div><div class="full sim" id="sim" hidden></div>
+<div class="full"><label>Root / suspected cause</label><textarea id="f_cause"></textarea></div>
+<div class="full"><label>Action taken / troubleshooting steps</label><textarea id="f_act"></textarea></div>
+<div class="full"><label>Notes / follow-up</label><textarea id="f_note"></textarea></div><div><label>Parts used (part no. × qty)</label><input id="f_parts"></div><div><label>Safety: lockout / permit</label><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_loto" style="width:auto"> LOTO<input id="f_permit" placeholder="Permit no."></div></div>
+<div class="full" id="photoBox"><label>Photos: before / after</label><div style="display:flex;gap:12px;align-items:center"><span>Before</span><img class="thumb" id="pv" hidden alt=""><input type="file" accept="image/*" id="f_ph" style="flex:1"><button class="btn" id="bRmPh" hidden>Remove</button></div><div style="display:flex;gap:12px;align-items:center;margin-top:8px"><span>After&nbsp;</span><img class="thumb" id="pv2" hidden alt=""><input type="file" accept="image/*" id="f_ph2" style="flex:1"><button class="btn" id="bRmPh2" hidden>Remove</button></div></div>
+<div><label>Technician</label><input id="f_tech"></div>
+</div><div class="df"><span class="mut sp" id="upd"></span><button class="btn" id="bRep" hidden>Service report</button><button class="btn d" id="bDel" hidden>Delete</button><button class="btn" id="bCancel">Cancel</button><button class="btn p" id="bSave">Save</button></div></dialog>
+
+<dialog id="dlg2"><div class="dh">Sites &amp; equipment</div><div class="db"><div class="full"><label>Company / organisation name (printed on reports)</label><input id="cfgco"></div><div class="full"><label>One site per line: Site | Location | Contact | Phone | Equipment 1; Equipment 2; …</label><textarea id="cfg" style="min-height:240px" spellcheck="false"></textarea></div></div>
+<div class="df"><button class="btn" id="c2">Cancel</button><button class="btn p" id="s2">Save</button></div></dialog>
+<div id="rep"></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), use=n=>window.claude?claude.use(n):Promise.resolve(null);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPES=["Fault","Alarm","Troubleshooting","Preventive Maintenance","Corrective Maintenance","Inspection"],PRI=["High","Medium","Low"],STAT=["Resolved","Pending","Escalated","Monitoring"],CATS=["Mechanical","Electrical","Instrumentation","Software / PLC","Operator","Utility","Other"];
+let db,assets,sample,dl,dict,logs=[],sites=[],cfgText="",cfgCo="",cur=null,photo="",photo2="",filt={q:"",st:"All",site:""},delArm=false;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)};
+const opts=(a,sel)=>a.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
+const site=n=>sites.find(s=>s.name===n);
+const nowLocal=()=>{const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+function parse(t){return t.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],loc:a[1]||"",con:a[2]||"",ph:a[3]||"",eq:(a[4]||"").split(";").map(x=>x.trim()).filter(Boolean)}))}
+
+const dmin=l=>l.end&&l.dt?Math.max(0,Math.round((new Date(l.end)-new Date(l.dt))/6e4)):null;
+const fmtM=m=>m==null?"":m<60?m+" min":(m/60).toFixed(1)+" h";
+const isOpen=l=>l.st==="Pending"||l.st==="Escalated";
+const isOver=l=>isOpen(l)&&l.due&&l.due<new Date().toISOString().slice(0,10);
+const repN=(eq,ex)=>eq?logs.filter(l=>l.eq===eq&&l.type==="Fault"&&l.id!==ex&&new Date(l.dt)>=Date.now()-30*864e5).length:0;
+function bars(t,items){const mx=Math.max(1,...items.map(i=>i[1]));return `<div class="ch"><h3>${t}</h3>${items.length?items.map(i=>`<div class="br"><span title="${esc(i[0])}">${esc(i[0])}</span><i style="width:${i[1]/mx*100}%"></i><b>${i[1]}</b></div>`).join(""):'<div class="mut">No data yet</div>'}</div>`}
+function charts(){
+  const by=(f,fn)=>{const m={};logs.forEach(l=>{const k=f(l);if(k)m[k]=(m[k]||0)+fn(l)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const wk=[];for(let i=7;i>=0;i--){const s=Date.now()-i*7*864e5;wk.push([new Date(s).toISOString().slice(5,10),logs.filter(l=>{const t=new Date(l.dt).getTime();return t<=s&&t>s-7*864e5}).length])}
+  $("#charts").innerHTML=bars("Top equipment by events (Pareto)",by(l=>l.eq,()=>1).slice(0,8))+bars("Events per week (week ending)",wk)+bars("Downtime by site (min)",by(l=>l.site,l=>dmin(l)||0).filter(x=>x[1]>0))+bars("By failure category",by(l=>l.cat,()=>1));
+}
+function hints(){
+  const eq=$("#f_eq").value.trim(),w=$("#warn"),s=$("#sim"),n=repN(eq,cur&&cur.id);
+  w.hidden=!(eq&&n>=2);w.textContent=`⚠ ${n} other faults on ${eq} in the last 30 days. Consider a root-cause investigation.`;
+  const p=logs.filter(l=>eq&&l.eq===eq&&(!cur||l.id!==cur.id)&&(l.cause||l.act)).sort((a,b)=>(b.dt||"").localeCompare(a.dt||"")).slice(0,3);
+  s.hidden=!p.length;s.innerHTML=p.length?"<b>Similar past entries on this equipment</b>"+p.map(l=>`<div>${esc((l.dt||"").slice(0,10))}: ${esc(l.desc)}<br>Cause: ${esc(l.cause)}<br>Fix: ${esc(l.act)}</div>`).join(""):"";
+}
+function render(){
+  const open=logs.filter(l=>l.st==="Pending"||l.st==="Escalated"),since=Date.now()-30*864e5;
+  const res=logs.length?Math.round(logs.filter(l=>l.st==="Resolved").length/logs.length*100):0;
+  const dm=logs.map(dmin).filter(x=>x!=null),over=logs.filter(isOver).length,sum=dm.reduce((a,b)=>a+b,0);
+  $("#kpis").innerHTML=[["Open items",open.length,""],["High-priority open",open.filter(l=>l.pri==="High").length,open.some(l=>l.pri==="High")?"alert":""],["Overdue follow-ups",over,over?"alert":""],["MTTR (avg repair)",dm.length?fmtM(Math.round(sum/dm.length)):"–",""],["Total downtime",fmtM(sum),""],["Last 30 days",logs.filter(l=>new Date(l.dt)>=since).length,""],["Resolved rate",res+"%",""]].map(k=>`<div class="kpi ${k[2]}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+  const cnt=s=>s==="All"?logs.length:logs.filter(l=>l.st===s).length;
+  $("#chips").innerHTML=["All",...STAT].map(s=>`<button class="chip${filt.st===s?" on":""}" data-s="${s}">${s} ${cnt(s)}</button>`).join("");
+  const fs=$("#fs"),v=filt.site;fs.innerHTML='<option value="">All sites</option>'+opts(sites.map(s=>s.name),v);fs.value=v;
+  const q=filt.q.toLowerCase();
+  const list=logs.filter(l=>(filt.st==="All"||l.st===filt.st)&&(!filt.site||l.site===filt.site)&&(!q||[l.desc,l.cause,l.act,l.eq,l.note,l.site].join(" ").toLowerCase().includes(q))).sort((a,b)=>(b.dt||"").localeCompare(a.dt||""));
+  $("#rows").innerHTML=list.map(l=>`<tr data-id="${esc(l.id)}"><td class="no">L-${String(l.no||0).padStart(4,"0")}</td><td style="white-space:nowrap">${esc((l.dt||"").replace("T"," "))}<div class="mut">${esc(l.tech)}</div></td><td><b>${esc(l.eq)}</b>${l.type==="Fault"&&repN(l.eq,l.id)>=2?' <span class="pill Pending" title="3+ faults in 30 days">repeat</span>':""}<div class="mut">${esc(l.site)}</div></td><td>${esc(l.type)}<div class="mut">${esc(l.cat)}</div></td><td><span class="pill ${esc(l.pri)}">${esc(l.pri)}</span></td><td style="max-width:360px">${esc(l.desc)}<div class="mut">${l.cause?"Cause: "+esc(l.cause):""}</div></td><td>${fmtM(dmin(l))}</td><td>${esc(l.own)}<div class="mut${isOver(l)?" over":""}">${l.due?"Due "+esc(l.due)+(isOver(l)?" · overdue":""):""}</div></td><td><span class="pill ${esc(l.st)}">${esc(l.st)}</span></td><td>${[l.photo,l.photo2].filter(Boolean).map(p=>`<img class="thumb" src="${esc(p)}" alt="">`).join(" ")}</td></tr>`).join("");
+  charts();const e=$("#empty");e.hidden=list.length>0;
+  e.textContent=!db?"Sign in to view and add entries.":!sites.length?"Start by adding your sites under “Sites & equipment”.":logs.length?"No entries match the filters.":"No entries yet. Click “+ New entry”.";
+}
+function fillSite(){const s=site($("#f_site").value);$("#a_loc").textContent=s?s.loc||"–":"–";$("#a_con").textContent=s?[s.con,s.ph].filter(Boolean).join(" · ")||"–":"–";$("#eqs").innerHTML=(s?s.eq:[]).map(x=>`<option value="${esc(x)}">`).join("")}
+function setPhoto(k,id){id=id||"";if(k===1)photo=id;else photo2=id;const s=k===1?"":"2",p=$("#pv"+s);p.hidden=!id;if(id)p.src=""+id;$("#bRmPh"+s).hidden=!id}
+function openForm(l){
+  cur=l||null;delArm=false;$("#bDel").textContent="Delete";
+  $("#dt").textContent=l?"Edit entry L-"+String(l.no||0).padStart(4,"0"):"New entry";
+  const g=l||{};
+  $("#f_dt").value=g.dt||nowLocal();$("#f_end").value=g.end||"";$("#f_due").value=g.due||"";$("#f_loto").checked=!!g.loto;
+  $("#f_site").innerHTML=opts(sites.map(s=>s.name),g.site);
+  $("#f_type").innerHTML=opts(TYPES,g.type);$("#f_cat").innerHTML=opts(CATS,g.cat);$("#f_pri").innerHTML=opts(PRI,g.pri||"Medium");$("#f_st").innerHTML=opts(STAT,g.st||"Pending");
+  for(const k of["eq","desc","cause","act","note","tech","own","parts","permit"])$("#f_"+k).value=g[k]||"";
+  fillSite();setPhoto(1,g.photo);setPhoto(2,g.photo2);$("#f_ph").value="";$("#f_ph2").value="";hints();$("#upd").textContent=g.upd?"Last updated "+g.upd.replace("T"," "):"";
+  $("#bDel").hidden=!l;$("#bRep").hidden=!l;$("#photoBox").hidden=!assets;$("#bAI").hidden=!sample;$("#bMic").hidden=!dict;
+  $("#dlg").showModal();
+}
+async function save(){
+  if(!db)return toast("Sign in to save");
+  const o={dt:$("#f_dt").value,site:$("#f_site").value,type:$("#f_type").value,pri:$("#f_pri").value,st:$("#f_st").value,end:$("#f_end").value,due:$("#f_due").value,cat:$("#f_cat").value,loto:$("#f_loto").checked,photo,photo2,upd:nowLocal()};
+  for(const k of["eq","desc","cause","act","note","tech","own","parts","permit"])o[k]=$("#f_"+k).value.trim();
+  if(!o.dt||!o.desc)return toast("Date and description are required");
+  if(o.end&&o.end<o.dt)return toast("End time is before the start time");
+  if(o.st==="Resolved"&&!o.act)return toast("Add the action taken before marking Resolved");
+  try{
+    if(cur)await db.collection("logs").doc(cur.id).set({...o,no:cur.no});
+    else await db.collection("logs").add({...o,no:Math.max(0,...logs.map(l=>l.no||0))+1});
+    $("#dlg").close();toast("Saved");
+  }catch(e){toast("Could not save: you may have view-only access")}
+}
+async function del(){
+  if(!delArm){delArm=true;$("#bDel").textContent="Click again to confirm";return}
+  try{await db.collection("logs").doc(cur.id).delete();$("#dlg").close();toast("Deleted")}catch(e){toast("Could not delete")}
+}
+async function suggest(){
+  const d=$("#f_desc").value.trim();if(!d)return toast("Describe the issue first");
+  const b=$("#bAI");b.disabled=true;b.textContent="Thinking…";
+  try{
+    const r=await sample.json(`You are an industrial maintenance engineer. Equipment: ${$("#f_eq").value||"unknown"} at ${$("#f_site").value||"unknown site"}. Event type: ${$("#f_type").value}. Observation: ${d}\nReply ONLY with JSON: {"cause":"most likely cause, one or two sentences, start with Suspected:","steps":"3-5 numbered troubleshooting steps in one string, safety first (isolate/lockout where relevant)"}`);
+    if(!$("#f_cause").value)$("#f_cause").value=r.cause||"";
+    if(!$("#f_act").value)$("#f_act").value=r.steps||"";
+    toast("Suggestions added. Please verify before use.");
+  }catch(e){toast("Suggestion unavailable")}
+  b.disabled=false;b.textContent="✨ Suggest cause & troubleshooting steps";
+}
+function repHtml(l){
+  const s=site(l.site)||{},no="L-"+String(l.no||0).padStart(4,"0");
+  const c=(a,b)=>`<th>${a}</th><td>${esc(b)||"&nbsp;"}</td>`;
+  const bx=(t,v)=>`<h4>${t}</h4><div class="bx">${esc(v)||"&nbsp;"}</div>`;
+  const ph=[[l.photo,"Before"],[l.photo2,"After"]].filter(p=>p[0]);
+  return `<div class="tb"><button class="btn" data-a="p">Print / Save as PDF</button><button class="btn" data-a="c">Close</button></div><div class="pg">
+  <div class="rh"><div><div class="rc">${esc(cfgCo)}</div><h2>Maintenance Service Report</h2></div><div style="text-align:right">Ref: <b>${no}</b><br>Printed: ${new Date().toISOString().slice(0,10)}</div></div>
+  <table><tr>${c("Site",l.site)}${c("Location",s.loc)}</tr><tr>${c("Equipment",l.eq)}${c("Event type",l.type)}</tr><tr>${c("Start",(l.dt||"").replace("T"," "))}${c("End",(l.end||"").replace("T"," "))}</tr><tr>${c("Downtime",fmtM(dmin(l)))}${c("Category",l.cat)}</tr><tr>${c("Priority",l.pri)}${c("Status",l.st)}</tr><tr>${c("Site contact",[s.con,s.ph].filter(Boolean).join(" · "))}${c("Technician",l.tech)}</tr></table>
+  ${bx("Description of issue / observation",l.desc)}${bx("Root / suspected cause",l.cause)}${bx("Action taken / troubleshooting steps",l.act)}
+  <h4>Parts &amp; safety</h4><table><tr>${c("Parts used",l.parts)}${c("LOTO applied",l.loto?"Yes":"No")}</tr><tr>${c("Permit no.",l.permit)}${c("Assigned / due",[l.own,l.due&&"due "+l.due].filter(Boolean).join(", "))}</tr></table>
+  ${bx("Notes / follow-up",l.note)}
+  ${ph.length?`<h4>Photo evidence</h4><div class="ph">${ph.map(p=>`<figure><img src="${esc(p[0])}" alt=""><figcaption>${p[1]}</figcaption></figure>`).join("")}</div>`:""}
+  <h4>Sign-off</h4><table class="sg"><tr><th>Prepared by (Technician)</th><th>Reviewed by (Supervisor)</th><th>Accepted by (Site representative)</th></tr><tr><td class="sig">Signature</td><td class="sig">Signature</td><td class="sig">Signature</td></tr><tr><td>Name: ${esc(l.tech)}</td><td>Name:</td><td>Name: ${esc(s.con)}</td></tr><tr><td>Date:</td><td>Date:</td><td>Date:</td></tr></table>
+  <div class="rf">Generated from the Maintenance &amp; Troubleshooting Log · ${no}</div></div>`;
+}
+function showRep(){if(!cur)return;$("#dlg").close();$("#rep").innerHTML=repHtml(cur);document.body.classList.add("rp");$("#rep").scrollTop=0}
+function exportCsv(){
+  const H=["Log #","Date & time","Site","Location","Equipment","Type","Priority","Description","Cause","Action","Status","Notes","Technician","End","Downtime (min)","Category","Assigned to","Due","Parts","LOTO","Permit"];
+  const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[...logs].sort((a,b)=>(a.no||0)-(b.no||0)).map(l=>[l.no,l.dt,l.site,(site(l.site)||{}).loc,l.eq,l.type,l.pri,l.desc,l.cause,l.act,l.st,l.note,l.tech,l.end,dmin(l),l.cat,l.own,l.due,l.parts,l.loto?"Yes":"",l.permit].map(c).join(","));
+  dl.save({filename:"maintenance-log.csv",data:"\ufeff"+[H.map(c).join(","),...rows].join("\n")}).catch(()=>{});
+}
+$("#bNew").onclick=()=>openForm();$("#bCancel").onclick=()=>$("#dlg").close();$("#bSave").onclick=save;$("#bDel").onclick=del;$("#bAI").onclick=suggest;
+$("#f_site").onchange=fillSite;$("#f_eq").oninput=hints;$("#bRmPh").onclick=()=>setPhoto(1,"");$("#bRmPh2").onclick=()=>setPhoto(2,"");
+const up=k=>async e=>{const f=e.target.files[0];if(!f)return;try{const r=await assets.upload(f);setPhoto(k,r.id)}catch(x){toast("Photo upload failed")}};$("#f_ph").onchange=up(1);$("#f_ph2").onchange=up(2);
+$("#rows").onclick=e=>{const t=e.target.closest("tr");if(t)openForm(logs.find(l=>l.id===t.dataset.id))};
+$("#chips").onclick=e=>{const s=e.target.dataset.s;if(s){filt.st=s;render()}};
+$("#q").oninput=e=>{filt.q=e.target.value;render()};$("#fs").onchange=e=>{filt.site=e.target.value;render()};
+$("#bSites").onclick=()=>{$("#cfg").value=cfgText;$("#cfgco").value=cfgCo;$("#dlg2").showModal()};$("#c2").onclick=()=>$("#dlg2").close();
+$("#s2").onclick=async()=>{try{await db.doc("config/main").set({text:$("#cfg").value,company:$("#cfgco").value.trim()});$("#dlg2").close();toast("Sites saved")}catch(e){toast("Could not save: view-only access")}};
+$("#bExp").onclick=exportCsv;$("#bPrint").onclick=()=>window.print();$("#bRep").onclick=showRep;
+$("#rep").onclick=e=>{const a=e.target.dataset.a;if(a==="p")window.print();if(a==="c")document.body.classList.remove("rp")};
+render();
+(async()=>{
+  [db,assets,sample,dl,dict]=await Promise.all(["db","assets","sample","downloads","dictation"].map(use));
+  $("#bExp").hidden=!dl;
+  if(dict){let lis=false;dict.onFinal(({text})=>{const f=$("#f_desc");f.value+=(f.value?" ":"")+text});dict.onState(({state})=>{lis=state==="listening";$("#bMic").textContent=lis?"⏹ Stop":"🎤 Dictate"});$("#bMic").onclick=()=>lis?dict.stop():dict.start().catch(()=>toast("Dictation unavailable"))}
+  render();
+  if(!db)return;
+  let t=setTimeout(()=>{$("#sub").textContent="Still loading…"},10000);
+  db.doc("config/main").onSnapshot(s=>{cfgText=s.exists?s.data().text||"":"";cfgCo=s.exists?s.data().company||"":"";sites=parse(cfgText);render()},()=>{});
+  db.collection("logs").onSnapshot(s=>{clearTimeout(t);logs=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+})();
+</script></body></html>
